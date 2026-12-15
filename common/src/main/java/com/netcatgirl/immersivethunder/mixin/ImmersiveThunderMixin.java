@@ -5,6 +5,7 @@ import com.netcatgirl.immersivethunder.ThunderSoundInterface;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.Level;
@@ -20,6 +21,13 @@ public class ImmersiveThunderMixin implements ThunderSoundInterface {
 
     @Redirect(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;playLocalSound(DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FFZ)V"))
     private void playSound(Level level, double x, double y, double z, SoundEvent sound, SoundSource source, float volume, float pitch, boolean useDistance) {
+        // tick() plays the thunder and then the impact sound through the same method, so this redirect sees both.
+        // Only the thunder is replaced; the impact sound plays as in vanilla.
+        if (sound != SoundEvents.LIGHTNING_BOLT_THUNDER) {
+            level.playLocalSound(x, y, z, sound, source, volume, pitch, useDistance);
+            return;
+        }
+
         LightningBolt lightningBolt = (LightningBolt) (Object) this;
         LocalPlayer player = Minecraft.getInstance().player;
 

@@ -17,6 +17,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class ImmersiveThunderClientTest implements FabricClientGameTest {
     private static final Logger LOGGER = LoggerFactory.getLogger("immersivethunder-gametest");
     private static final Identifier VANILLA_THUNDER = Identifier.withDefaultNamespace("entity.lightning_bolt.thunder");
+    private static final Identifier VANILLA_IMPACT = Identifier.withDefaultNamespace("entity.lightning_bolt.impact");
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -49,6 +50,8 @@ public class ImmersiveThunderClientTest implements FabricClientGameTest {
         LOGGER.info("Sounds played for a strike {} blocks away: {}", distance, played);
         check(played.contains(expected), "a strike " + distance + " blocks away plays " + expected);
         check(!played.contains(VANILLA_THUNDER), "a strike " + distance + " blocks away does not play the vanilla thunder");
+        check(played.stream().filter(expected::equals).count() == 1, "a strike " + distance + " blocks away plays its thunder once");
+        check(played.contains(VANILLA_IMPACT), "a strike " + distance + " blocks away still plays the vanilla impact sound");
     }
 
     private static void check(boolean condition, String what) {
